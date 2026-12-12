@@ -50,6 +50,12 @@ h1 {
   font-size: clamp(34px, 11vw, 48px); font-weight: 700; letter-spacing: .08em; margin-top: 6px;
   text-shadow: 0 0 12px rgba(0, 229, 255, .55);
 }
+.logo {
+  font-family: var(--num); font-weight: 900; font-size: clamp(40px, 13vw, 60px); letter-spacing: .06em; line-height: 1.05;
+  text-shadow: 0 0 14px rgba(0, 229, 255, .6);
+}
+.logo span { color: var(--accent); font-style: italic; text-shadow: 0 0 18px var(--accent), 0 0 4px #fff; }
+.logo-kana { font-size: 13px; letter-spacing: .4em; color: var(--dim); margin-top: 2px; }
 .lead { color: var(--dim); font-size: 15px; margin-top: 4px; }
 
 .levels { display: flex; flex-direction: column; gap: 10px; }
@@ -62,7 +68,7 @@ h1 {
 }
 .level:active, .level:focus-visible { border-color: var(--accent); background: rgba(0, 229, 255, .08); outline: none; }
 .level .lv { grid-row: 1 / span 2; font-family: var(--num); font-weight: 900; font-size: 18px; color: var(--accent); }
-.level .lname { font-size: 18px; font-weight: 700; }
+.level .lname { font-family: var(--num); font-size: clamp(14px, 4.4vw, 19px); font-weight: 700; letter-spacing: .04em; white-space: nowrap; min-width: 0; overflow: hidden; }
 .level .ldesc { grid-column: 2; font-size: 13px; color: var(--dim); }
 .level .lbest { grid-column: 3; grid-row: 1 / span 2; text-align: right; font-family: var(--num); font-size: 20px; font-weight: 700; }
 .level .lbest small { display: block; font-size: 9px; letter-spacing: .2em; color: var(--dim); font-weight: 500; }

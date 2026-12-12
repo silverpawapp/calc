@@ -7,11 +7,11 @@
   const BEST_KEY = "keisan-best-v1", SET_KEY = "keisan-settings-v1";
 
   const LEVELS = [
-    { id: 1, name: "たし算①", desc: "1けた ＋ 1けた" },
-    { id: 2, name: "たし算②", desc: "1けた ＋ 11〜19（くり上がり）" },
-    { id: 3, name: "ひき算", desc: "11〜19 − 1けた" },
-    { id: 4, name: "かけ算九九", desc: "2の段〜9の段" },
-    { id: 5, name: "わり算", desc: "九九の逆（答えが1けた）" },
+    { id: 1, name: "ADDITION I", desc: "1けた ＋ 1けた" },
+    { id: 2, name: "ADDITION II", desc: "1けた ＋ 11〜19（くり上がり）" },
+    { id: 3, name: "SUBTRACTION", desc: "11〜19 − 1けた" },
+    { id: 4, name: "MULTIPLICATION", desc: "2の段〜9の段" },
+    { id: 5, name: "DIVISION", desc: "九九の逆（答えが1けた）" },
   ];
 
   /* ---------- 保存 ---------- */
@@ -164,9 +164,21 @@
       b.addEventListener("click", () => { SFX.select(); startGame(L.id); });
       box.appendChild(b);
     });
+    fitNames();
     $("#set-sound").setAttribute("aria-pressed", String(settings.sound));
     $("#set-vibe").setAttribute("aria-pressed", String(settings.vibe));
   }
+
+  // レベル名（英語）が枠からはみ出すときは、その行だけ文字を小さくする
+  function fitNames() {
+    document.querySelectorAll(".level .lname").forEach((el) => {
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > 10) { size -= 0.5; el.style.fontSize = size + "px"; }
+    });
+  }
+  window.addEventListener("resize", fitNames);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
 
   /* ---------- ゲームの状態 ---------- */
   const st = {

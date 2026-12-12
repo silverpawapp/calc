@@ -132,7 +132,6 @@ h1 {
 }
 #input { font-size: 44px; font-weight: 700; min-width: 2ch; text-align: center; text-shadow: 0 0 12px rgba(255, 255, 255, .45); }
 #input.shake { animation: shake .3s; }
-.caret { width: 3px; height: 38px; background: var(--accent); animation: blink 1s steps(1) infinite; }
 
 /* テンキー：左上がクリア（2段分）、下の段が 0 1 2 3 */
 .pad {

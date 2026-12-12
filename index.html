@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="計算アタック">
+<title>計算アタック</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- メニュー -->
+  <section id="menu" class="screen active">
+    <header class="menu-head">
+      <p class="eyebrow">30 SECOND SCORE ATTACK</p>
+      <h1>計算アタック</h1>
+      <p class="lead">30秒で、どこまでいける？</p>
+    </header>
+    <div id="levels" class="levels"></div>
+    <div class="rules">
+      <p><b>あそびかた</b></p>
+      <ol>
+        <li>テンキーで答えを打つ</li>
+        <li>その答えの問題（左か右）をタップ</li>
+        <li>正解 <span class="c-ok">＋100点</span>／まちがい <span class="c-ng">−50点</span></li>
+      </ol>
+    </div>
+    <div class="settings">
+      <button id="set-sound" class="toggle" aria-pressed="true">効果音</button>
+      <button id="set-vibe" class="toggle" aria-pressed="true">しんどう</button>
+    </div>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <button id="quit" class="quit" aria-label="やめる">✕</button>
+      <div class="hud-lv" id="hud-lv">LV.1</div>
+      <div class="hud-score"><span class="lbl">SCORE</span><span id="score" class="num">0</span></div>
+      <div class="hud-time"><span id="sec" class="num">30.0</span></div>
+    </div>
+    <div class="bar"><div id="bar-fill"></div></div>
+
+    <div class="problems" id="problems">
+      <button class="card" id="card0" data-i="0"><span class="q"></span></button>
+      <button class="card" id="card1" data-i="1"><span class="q"></span></button>
+    </div>
+    <p class="hint" id="hint">答えを打ってから、問題をタップ</p>
+
+    <div class="answer"><span class="lbl">ANSWER</span><span id="input" class="num"></span><span class="caret"></span></div>
+
+    <div class="pad" id="pad">
+      <button class="key clr" data-k="C">クリア</button>
+      <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+      <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+      <button class="key" data-k="0">0</button><button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="ov-text" id="ov-text"></div>
+      <div class="ov-sub" id="ov-sub"></div>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="screen">
+    <p class="eyebrow" id="res-lv">LV.1</p>
+    <p class="res-title">RESULT</p>
+    <div class="res-score num" id="res-score">0</div>
+    <div class="newrec" id="newrec" hidden>NEW RECORD!</div>
+    <div class="res-stats">
+      <div><span class="lbl">正解</span><span class="num c-ok" id="res-ok">0</span></div>
+      <div><span class="lbl">まちがい</span><span class="num c-ng" id="res-ng">0</span></div>
+      <div><span class="lbl">自己ベスト</span><span class="num" id="res-best">0</span></div>
+    </div>
+    <div class="miss" id="miss-box">
+      <p class="miss-title">まちがえた問題</p>
+      <ul id="miss-list"></ul>
+    </div>
+    <div class="res-btns">
+      <button class="btn primary" id="again">もう一度</button>
+      <button class="btn" id="tomenu">メニュー</button>
+    </div>
+  </section>
+
+  <div class="update" id="update" hidden>
+    <span>新しい版があります</span><button id="reload">開き直す</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

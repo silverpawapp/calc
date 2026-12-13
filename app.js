@@ -4,6 +4,7 @@
   const $ = (s) => document.querySelector(s);
   const DURATION = 30000;           // 1回の時間（ミリ秒）
   const POINT_OK = 100, POINT_NG = 50;
+  const COMBO_STEP = 5, COMBO_RATE = 1.2;   // 5問つづけて正解するごとに、合計点を1.2倍（10点未満は切り捨て）
   const BEST_KEY = "keisan-best-v1", SET_KEY = "keisan-settings-v1";
 
   const LEVELS = [
@@ -145,6 +146,7 @@
     end: () => play("timeup"),
     select: () => play("select"),
     back: () => play("back"),
+    combo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.12, "triangle", 0.12, i * 0.05)),
     rec: () => [660, 880, 1100, 1320, 1760].forEach((f, i) => tone(f, 0.16, "sine", 0.15, i * 0.08)),
   };
   const vibe = (p) => { if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(p); } catch { /* 無視 */ } } };
@@ -193,9 +195,9 @@
   function startGame(level) {
     clearTimers();
     bgmReset();
-    Object.assign(st, { level, score: 0, ok: 0, ng: 0, miss: [], input: "", probs: [null, null], last: [null, null], remain: DURATION });
+    Object.assign(st, { combo: 0, level, score: 0, ok: 0, ng: 0, miss: [], input: "", probs: [null, null], last: [null, null], remain: DURATION });
     $("#hud-lv").textContent = "LV." + level;
-    renderScore(false); renderInput(); renderTime();
+    renderScore(false); renderInput(); renderTime(); hideCombo();
     $("#card0 .q").textContent = ""; $("#card1 .q").textContent = "";
     $("#hint").textContent = "答えを打ってから、問題をタップ";
     show("game");
@@ -288,9 +290,14 @@
     }
     const p = st.probs[i], v = parseInt(st.input, 10);
     if (v === p.ans) {
-      st.score += POINT_OK; st.ok++; SFX.ok(); vibe(15);
+      st.score += POINT_OK; st.ok++; st.combo++; SFX.ok(); vibe(15);
+      if (st.combo % COMBO_STEP === 0) {
+        st.score = Math.floor(st.score * COMBO_RATE / 10) * 10;
+        showCombo(st.combo);
+      }
     } else {
       st.score = Math.max(0, st.score - POINT_NG); st.ng++; SFX.ng(); vibe([40, 30, 40]);
+      st.combo = 0; hideCombo();
       st.miss.push({ a: p.a, b: p.b, op: p.op, ans: p.ans, yours: v });
     }
     popup(i, v === p.ans);
@@ -301,9 +308,52 @@
     st.last[i] = p; st.probs[i] = null; st.probs[i] = newProblem(i); renderCard(i);
   }
 
+  /* ---------- コンボ ---------- */
+  const RB = ["#ff4d4d", "#ffb020", "#ffee55", "#3dff9a", "#00e5ff", "#6a7bff", "#d45bff"];
+  let twinkleTimer = 0;
+  function sparkle(n, burst) {
+    const box = $("#combo"); if (box.hidden) return;
+    const w = box.offsetWidth, h = box.offsetHeight;
+    for (let k = 0; k < n; k++) {
+      const s = document.createElement("span");
+      s.className = "spark" + (burst ? "" : " twinkle");
+      const c = RB[Math.floor(Math.random() * RB.length)];
+      const size = 6 + Math.random() * (burst ? 10 : 6);
+      s.style.cssText = `--c:${c};width:${size}px;height:${size}px;left:${Math.random() * w}px;top:${Math.random() * h}px;`;
+      if (burst) {
+        const ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 50;
+        s.style.setProperty("--x", Math.cos(ang) * dist + "px");
+        s.style.setProperty("--y", Math.sin(ang) * dist + "px");
+        s.style.setProperty("--d", (0.6 + Math.random() * 0.5) + "s");
+        s.style.background = c;
+      }
+      box.appendChild(s);
+      s.addEventListener("animationend", () => s.remove());
+      if (!burst) setTimeout(() => s.remove(), 1100);
+    }
+  }
+  function showCombo(n) {
+    const box = $("#combo");
+    box.hidden = false;
+    $("#combo-n").textContent = n;
+    box.classList.remove("up"); void box.offsetWidth; box.classList.add("up");
+    const x = $("#combo-x"); x.classList.remove("show"); void x.offsetWidth; x.classList.add("show");
+    const sc = $("#score"); sc.classList.add("score-x"); setTimeout(() => sc.classList.remove("score-x"), 700);
+    sparkle(16, true);
+    SFX.combo(); vibe([15, 30, 15]);
+    clearInterval(twinkleTimer);
+    twinkleTimer = setInterval(() => sparkle(2, false), 350);   // 表示中はずっとキラキラ
+  }
+  function hideCombo() {
+    clearInterval(twinkleTimer); twinkleTimer = 0;
+    const box = $("#combo"); box.hidden = true;
+    box.querySelectorAll(".spark").forEach((s) => s.remove());
+  }
+
   /* ---------- 終了・結果 ---------- */
   function finish() {
     st.phase = "end"; clearTimers();
+    clearInterval(twinkleTimer);
     bgmStop(false);
     SFX.end(); vibe([60, 40, 60]);
     overlay("TIME UP", "", "small");
@@ -333,7 +383,7 @@
     if (isNew) setTimeout(SFX.rec, 800);   // 終了の音が鳴り終わってから
   }
 
-  function toMenu() { bgmReset(); stopSound("countdown"); clearTimers(); st.phase = "idle"; overlay(null); renderMenu(); show("menu"); }
+  function toMenu() { hideCombo(); bgmReset(); stopSound("countdown"); clearTimers(); st.phase = "idle"; overlay(null); renderMenu(); show("menu"); }
 
   /* ---------- 一時停止（アプリを閉じたとき） ---------- */
   function pause() {

@@ -38,6 +38,7 @@
         <li>テンキーで答えを打つ</li>
         <li>その答えの問題（左か右）をタップ</li>
         <li>正解 <span class="c-ok">＋100点</span>／まちがい <span class="c-ng">−50点</span></li>
+        <li><span class="c-rb">5問つづけて正解</span>するごとに、合計点が<b>1.2倍</b>！</li>
       </ol>
     </div>
     <div class="settings">
@@ -58,6 +59,7 @@
     <div class="bar"><div id="bar-fill"></div></div>
 
     <div class="problems" id="problems">
+      <div class="combo" id="combo" hidden><span class="combo-in"><span class="combo-lbl">COMBO</span><span class="combo-n" id="combo-n">5</span></span><span class="combo-x" id="combo-x">×1.2</span></div>
       <button class="card" id="card0" data-i="0"><span class="q"></span></button>
       <button class="card" id="card1" data-i="1"><span class="q"></span></button>
     </div>
